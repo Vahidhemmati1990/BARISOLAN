@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BARISOLAN | مدیریت</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#0b1118;
+--panel:#131e29;
+--panel2:#192635;
+--gold:#d6b875;
+--gold2:#f0d9a5;
+--text:#f4f4f4;
+--muted:#9caab8;
+--border:#293746;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:Vazirmatn,sans-serif;line-height:1.9
+}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer}
+.wrap{width:94%;max-width:1200px;margin:auto}
+header{
+padding:20px 0;background:#111a24;
+border-bottom:1px solid var(--border)
+}
+.brand{
+font-size:24px;font-weight:800;color:var(--gold);
+letter-spacing:2px
+}
+.brand small{
+display:block;font-size:10px;color:#aaa;letter-spacing:4px
+}
+.login{
+max-width:420px;margin:70px auto;
+padding:30px;background:var(--panel);
+border:1px solid var(--border);border-radius:22px
+}
+.login h2{text-align:center;color:var(--gold)}
+input,textarea,select{
+width:100%;padding:12px;margin:8px 0;
+background:#0d1721;color:white;
+border:1px solid var(--border);
+border-radius:10px
+}
+textarea{min-height:110px;resize:vertical}
+button{
+border-radius:10px;padding:11px 16px;
+border:1px solid var(--border);
+background:var(--panel2);color:white
+}
+.gold{
+background:var(--gold);color:#161616;
+border:none;font-weight:700
+}
+.btn-full{width:100%;margin-top:10px}
+.msg{color:var(--gold);font-size:13px;margin-top:10px}
+.dashboard{display:none;padding:25px 0}
+.top{
+display:flex;align-items:center;
+justify-content:space-between;flex-wrap:wrap;gap:12px
+}
+.tabs{
+display:flex;flex-wrap:wrap;gap:8px;margin:25px 0
+}
+.tabs button.active{
+background:var(--gold);color:#111
+}
+.tab{display:none}
+.tab.active{display:block}
+.box{
+background:var(--panel);border:1px solid var(--border);
+border-radius:18px;padding:22px;margin-bottom:20px
+}
+.box h3{color:var(--gold);margin-top:0}
+.grid{
+display:grid;grid-template-columns:repeat(2,1fr);gap:15px
+}
+label{font-size:13px;color:var(--muted)}
+.preview{
+width:100%;height:180px;object-fit:cover;
+border-radius:12px;background:#111
+}
+.item{
+border:1px solid var(--border);
+padding:15px;border-radius:15px;margin:12px 0
+}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.danger{color:#ff9a9a;border-color:#733}
+footer{text-align:center;color:#888;padding:25px}
+@media(max-width:700px){
+.grid{grid-template-columns:1fr}
+.login{margin:35px auto}
+.box{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+<div class="brand">
+BARISOLAN
+<small>ADMINISTRATION PANEL</small>
+</div>
+</div>
+</header>
+
+<div class="wrap">
+
+<!-- ورود -->
+<div class="login" id="loginBox">
+<h2>ورود مدیریت</h2>
+<p style="text-align:center;color:#aaa">
+پنل اختصاصی مدیریت BARISOLAN
+</p>
+<input id="email" type="email" placeholder="ایمیل مدیر">
+<input id="password" type="password" placeholder="رمز عبور">
+<button class="gold btn-full" onclick="login()">ورود به پنل</button>
+<div id="loginMsg" class="msg"></div>
+</div>
+
+<!-- داشبورد -->
+<div class="dashboard" id="dashboard">
+
+<div class="top">
+<h2 style="color:var(--gold)">مدیریت سایت</h2>
+<div class="actions">
+<button onclick="saveAll()" class="gold">ذخیره تغییرات</button>
+<button onclick="logout()">خروج</button>
+</div>
+</div>
+
+<div class="tabs">
+<button class="active" onclick="showTab('homeTab',this)">صفحه اصلی</button>
+<button onclick="showTab('serviceTab',this)">خدمات</button>
+<button onclick="showTab('portfolioTab',this)">نمونه کارها</button>
+<button onclick="showTab('aboutTab',this)">معرفی</button>
+<button onclick="showTab('contactTab',this)">تماس</button>
+<button onclick="showTab('themeTab',this)">قالب و ظاهر</button>
+<button onclick="showTab('settingsTab',this)">تنظیمات</button>
+</div>
+
+<!-- صفحه اصلی -->
+<div class="tab active" id="homeTab">
+<div class="box">
+<h3>تنظیمات صفحه اصلی</h3>
+<label>عنوان اصلی</label>
+<input id="heroTitle">
+<label>عنوان برجسته</label>
+<input id="heroHighlight">
+<label>متن معرفی</label>
+<textarea id="heroDesc"></textarea>
+<label>تصویر پس‌زمینه (آدرس تصویر)</label>
+<input id="heroImage">
+</div>
+</div>
+
+<!-- خدمات -->
+<div class="tab" id="serviceTab">
+<div class="box">
+<h3>مدیریت خدمات</h3>
+<div id="servicesList"></div>
+<button class="gold" onclick="addService()">+ افزودن خدمت</button>
+</div>
+</div>
+
+<!-- نمونه کار -->
+<div class="tab" id="portfolioTab">
+<div class="box">
+<h3>مدیریت نمونه کارها</h3>
+<div id="portfolioList"></div>
+<button class="gold" onclick="addPortfolio()">+ افزودن پروژه</button>
+</div>
+</div>
+
+<!-- درباره -->
+<div class="tab" id="aboutTab">
+<div class="box">
+<h3>معرفی و توضیحات</h3>
+<label>عنوان معرفی</label>
+<input id="aboutTitle">
+<label>متن کامل معرفی</label>
+<textarea id="aboutDesc"></textarea>
+<label>تصویر معرفی</label>
+<input id="aboutImage">
+</div>
+<div class="box">
+<h3>توضیحات کامل خدمات و پروژه</h3>
+<label>عنوان بخش</label>
+<input id="detailsTitle">
+<label>متن کامل</label>
+<textarea id="detailsDesc" style="min-height:250px"></textarea>
+</div>
+</div>
+
+<!-- تماس -->
+<div class="tab" id="contactTab">
+<div class="box">
+<h3>شماره‌های تماس</h3>
+<div class="item">
+<strong>سید حمیدرضا موسوی</strong>
+<input id="phone1" value="+989330000479">
+</div>
+<div class="item">
+<strong>رامین غفاری</strong>
+<input id="phone2" value="+989382196881">
+</div>
+<p>شماره‌ها با پیش‌شماره بین‌المللی ذخیره می‌شوند.</p>
+</div>
+<div class="box">
+<h3>پیام ارتباطی</h3>
+<label>متن بالای بخش تماس</label>
+<textarea id="contactDesc"></textarea>
+</div>
+</div>
+
+<!-- قالب -->
+<div class="tab" id="themeTab">
+<div class="box">
+<h3>انتخاب قالب رنگی</h3>
+<select id="themeSelect">
+<option value="gold">طلایی لوکس</option>
+<option value="blue">آبی مدرن</option>
+<option value="green">سبز معماری</option>
+<option value="light">روشن و مینیمال</option>
+</select>
+<button class="gold btn-full" onclick="applyTheme()">اعمال قالب</button>
+</div>
+</div>
+
+<!-- تنظیمات -->
+<div class="tab" id="settingsTab">
+<div class="box">
+<h3>تنظیمات عمومی</h3>
+<label>نام برند</label>
+<input id="brandName">
+<label>زبان اصلی</label>
+<select id="language">
+<option value="fa">فارسی</option>
+<option value="ar">عربی</option>
+</select>
+<p class="msg">
+این پنل فعلاً نسخه پایه مدیریت محتوا است.
+اتصال انتشار آنلاین در مرحله بعد انجام خواهد شد.
+</p>
+</div>
+</div>
+
+</div>
+</div>
+
+<footer>
+BARISOLAN ADMIN PANEL
+</footer>
+
+<script>
+const SUPABASE_URL="https://vctzylklunrcxfmiefvl.supabase.co";
+const SUPABASE_KEY="sb_publishable_xgzpHmJzsj2ZZCjXBVy7a_CdLJUeJV";
+
+let client=null;
+if(window.supabase){
+client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+}
+
+let services=[
+{title:"سقف کشسان",desc:"اجرای سقف‌های کشسان مدرن"},
+{title:"سقف نورپردازی",desc:"نورپردازی یکپارچه و مدرن"},
+{title:"سقف چاپی",desc:"طرح‌های تصویری اختصاصی"},
+{title:"سقف مات",desc:"طراحی مینیمال"},
+{title:"سقف براق",desc:"جلوه انعکاسی"},
+{title:"طراحی اختصاصی",desc:"انتخاب طرح متناسب پروژه"}
+];
+
+let portfolio=[
+{title:"فضای مسکونی",desc:"طراحی سقف مدرن",image:""},
+{title:"فضای داخلی",desc:"ترکیب نور و معماری",image:""},
+{title:"طراحی معماری",desc:"اجرای پروژه",image:""}
+];
+
+function showTab(id,btn){
+document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+btn.classList.add("active");
+}
+
+async function login(){
+let email=document.getElementById("email").value.trim();
+let password=document.getElementById("password").value;
+let msg=document.getElementById("loginMsg");
+
+if(!client){
+msg.textContent="اتصال Supabase در دسترس نیست.";
+return;
+}
+if(!email||!password){
+msg.textContent="ایمیل و رمز عبور را وارد کنید.";
+return;
+}
+
+msg.textContent="در حال بررسی...";
+
+let {data,error}=await client.auth.signInWithPassword({email,password});
+
+if(error){
+msg.textContent=error.message;
+return;
+}
+
+document.getElementById("loginBox").style.display="none";
+document.getElementById("dashboard").style.display="block";
+loadAll();
+}
+
+async function logout(){
+if(client)await client.auth.signOut();
+document.getElementById("dashboard").style.display="none";
+document.getElementById("loginBox").style.display="block";
+}
+
+function addService(){
+services.push({title:"خدمت جدید",desc:"توضیحات"});
+renderServices();
+}
+
+function renderServices(){
+let html="";
+services.forEach((s,i)=>{
+html+=`
+<div class="item">
+<label>عنوان</label>
+<input value="${esc(s.title)}" onchange="services[${i}].title=this.value">
+<label>توضیحات</label>
+<textarea onchange="services[${i}].desc=this.value">${esc(s.desc)}</textarea>
+<button class="danger" onclick="services.splice(${i},1);renderServices()">حذف</button>
+</div>`;
+});
+document.getElementById("servicesList").innerHTML=html;
+}
+
+function addPortfolio(){
+portfolio.push({title:"پروژه جدید",desc:"توضیحات پروژه",image:""});
+renderPortfolio();
+}
+
+function renderPortfolio(){
+let html="";
+portfolio.forEach((p,i)=>{
+html+=`
+<div class="item">
+<label>عنوان پروژه</label>
+<input value="${esc(p.title)}" onchange="portfolio[${i}].title=this.value">
+<label>توضیحات</label>
+<textarea onchange="portfolio[${i}].desc=this.value">${esc(p.desc)}</textarea>
+<label>آدرس تصویر</label>
+<input value="${esc(p.image)}" onchange="portfolio[${i}].image=this.value">
+${p.image?`<img class="preview" src="${esc(p.image)}">`:""}
+<button class="danger" onclick="portfolio.splice(${i},1);renderPortfolio()">حذف</button>
+</div>`;
+});
+document.getElementById("portfolioList").innerHTML=html;
+}
+
+function esc(v){
+return String(v||"").replace(/[&<>"']/g,m=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[m]));
+}
+
+function loadAll(){
+let d=JSON.parse(localStorage.getItem("barisolan_admin")||"{}");
+
+document.getElementById("heroTitle").value=d.heroTitle||"زیبایی معماری در";
+document.getElementById("heroHighlight").value=d.heroHighlight||"سقف‌های مدرن باریسول";
+document.getElementById("heroDesc").value=d.heroDesc||"";
+document.getElementById("heroImage").value=d.heroImage||"";
+document.getElementById("aboutTitle").value=d.aboutTitle||"";
+document.getElementById("aboutDesc").value=d.aboutDesc||"";
+document.getElementById("aboutImage").value=d.aboutImage||"";
+document.getElementById("detailsTitle").value=d.detailsTitle||"";
+document.getElementById("detailsDesc").value=d.detailsDesc||"";
+document.getElementById("contactDesc").value=d.contactDesc||"";
+document.getElementById("phone1").value=d.phone1||"+989330000479";
+document.getElementById("phone2").value=d.phone2||"+989382196881";
+document.getElementById("brandName").value=d.brandName||"BARISOLAN";
+document.getElementById("language").value=d.language||"fa";
+document.getElementById("themeSelect").value=d.theme||"gold";
+
+services=d.services||services;
+portfolio=d.portfolio||portfolio;
+renderServices();
+renderPortfolio();
+}
+
+function saveAll(){
+let d={
+heroTitle:document.getElementById("heroTitle").value,
+heroHighlight:document.getElementById("heroHighlight").value,
+heroDesc:document.getElementById("heroDesc").value,
+heroImage:document.getElementById("heroImage").value,
+aboutTitle:document.getElementById("aboutTitle").value,
+aboutDesc:document.getElementById("aboutDesc").value,
+aboutImage:document.getElementById("aboutImage").value,
+detailsTitle:document.getElementById("detailsTitle").value,
+detailsDesc:document.getElementById("detailsDesc").value,
+contactDesc:document.getElementById("contactDesc").value,
+phone1:document.getElementById("phone1").value,
+phone2:document.getElementById("phone2").value,
+brandName:document.getElementById("brandName").value,
+language:document.getElementById("language").value,
+theme:document.getElementById("themeSelect").value,
+services,portfolio
+};
+
+localStorage.setItem("barisolan_admin",JSON.stringify(d));
+alert("تغییرات در این دستگاه ذخیره شد.");
+}
+
+function applyTheme(){
+let t=document.getElementById("themeSelect").value;
+let root=document.documentElement;
+
+if(t==="gold"){
+root.style.setProperty("--gold","#d6b875");
+root.style.setProperty("--bg","#0b1118");
+}
+if(t==="blue"){
+root.style.setProperty("--gold","#67b7e8");
+root.style.setProperty("--bg","#101820");
+}
+if(t==="green"){
+root.style.setProperty("--gold","#8fc7a2");
+root.style.setProperty("--bg","#101b17");
+}
+if(t==="light"){
+root.style.setProperty("--gold","#9a7836");
+root.style.setProperty("--bg","#f1f4f6");
+root.style.setProperty("--text","#222");
+}
+}
+
+loadAll();
+</script>
+
+</body>
+</html>

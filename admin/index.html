@@ -391,6 +391,81 @@ if(done)setMsg('bulkMsg',`${done} تصویر بارگذاری شد. اکنون �
 
 /* ده قالب */
 function renderThemes(){
+function renderThemes(){
+  const grid=$('themeGrid');
+  grid.innerHTML='';
+
+  THEMES.forEach(t=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='theme-card'+
+      ((data.settings.theme||'gold')===t.id?' selected':'');
+
+    b.style.setProperty('--pv-bg',t.bg);
+    b.style.setProperty('--pv-panel',t.panel);
+    b.style.setProperty('--pv-accent',t.accent);
+    b.style.setProperty('--pv-text',t.text);
+    b.style.setProperty('--pv-muted',t.text);
+
+    b.innerHTML=`
+      <strong>${t.name}</strong>
+      <small>${t.desc}</small>
+
+      <div class="theme-mini"
+        style="background:${t.bg};color:${t.text}">
+
+        <div class="theme-mini-head">
+          <span>BARISOLAN</span>
+          <span style="color:${t.accent}">خانه　 خدمات　 تماس</span>
+        </div>
+
+        <div class="theme-mini-nav">
+          <span>سقف‌های کشسان مدرن</span>
+        </div>
+
+        <div class="theme-mini-hero">
+          <strong>زیبایی در اوج معماری</strong>
+          <small style="color:${t.text}">
+            طراحی و اجرای سقف‌های مدرن
+          </small>
+          <div class="theme-mini-line"></div>
+          <span class="theme-mini-btn"
+            style="background:${t.accent};color:${t.bg}">
+            مشاهده نمونه‌کارها
+          </span>
+        </div>
+      </div>
+
+      <div class="swatches">
+        ${t.colors.map(c=>
+          `<i style="background:${c}"></i>`
+        ).join('')}
+      </div>
+    `;
+
+    b.onclick=()=>{
+      data.settings.theme=t.id;
+      data.settings.themeConfig={
+        id:t.id,
+        name:t.name,
+        bg:t.bg,
+        panel:t.panel,
+        accent:t.accent,
+        text:t.text
+      };
+
+      renderThemes();
+
+      setMsg(
+        'settingsMsg',
+        `قالب «${t.name}» انتخاب شد؛ برای ثبت، ذخیره تنظیمات و قالب را بزن.`
+      );
+    };
+
+    grid.append(b);
+  });
+}
+
 const grid=$('themeGrid');grid.innerHTML='';
 THEMES.forEach(t=>{
 const b=document.createElement('button');b.type='button';b.className='theme-card'+((data.settings.theme||'gold')===t.id?' selected':'');

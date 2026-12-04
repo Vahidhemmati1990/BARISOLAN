@@ -1,726 +1,383 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b121a">
 <title>BARISOLAN | مدیریت</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#0b121a;--panel:#15212d;--panel2:#101923;--gold:#d8b775;--goldText:#10151c;--text:#f5f5f5;--muted:#aab4bf;--line:#304152;--danger:#a83d42}
 *{box-sizing:border-box}
-body{margin:0;background:#0b121a;color:#f5f5f5;font-family:Vazirmatn,sans-serif;line-height:1.9}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,sans-serif;line-height:1.9}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .wrap{max-width:1100px;width:94%;margin:auto}
-.top{padding:20px 0;border-bottom:1px solid #263442;background:#111b26}
-.brand{color:#d8b775;font-weight:800;letter-spacing:2px;font-size:22px}
-.sub{font-size:10px;letter-spacing:4px;color:#9ba7b3}
-.panel{background:#15212d;border:1px solid #293847;border-radius:18px;padding:22px;margin:20px 0}
+.top{padding:18px 0;border-bottom:1px solid var(--line);background:var(--panel2)}
+.brand{color:var(--gold);font-weight:800;letter-spacing:2px;font-size:22px}
+.sub{font-size:10px;letter-spacing:4px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid #293847;border-radius:18px;padding:22px;margin:20px 0}
 .login{max-width:450px;margin:9vh auto}
-.title{color:#d8b775;margin-top:0}
-input,textarea,select{width:100%;background:#0d1721;border:1px solid #314354;border-radius:10px;color:#fff;padding:12px;margin:8px 0}
-textarea{min-height:110px}
-.btn{background:#d8b775;color:#10151c;border:0;border-radius:10px;padding:11px 16px;font-weight:700}
-.secondary{background:transparent;color:#d8b775;border:1px solid #d8b775}
-.danger{background:#8b3030;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tab{padding:10px 14px;border-radius:10px;border:1px solid #314354;background:#101923;color:#ddd}
-.tab.active{background:#d8b775;color:#111}
-.section{display:none}
-.section.active{display:block}
-.item{border:1px solid #304152;padding:14px;border-radius:12px;margin:12px 0}
-.msg{color:#d8b775;margin:10px 0;white-space:pre-wrap}
-.small{font-size:12px;color:#aab4bf}
+.title{color:var(--gold);margin-top:0}
+input,textarea,select{width:100%;background:#0d1721;border:1px solid var(--line);border-radius:10px;color:#fff;padding:12px;margin:8px 0}
+textarea{min-height:105px;resize:vertical}
+input[type=file]{padding:10px;background:#0d1721}
+.btn{background:var(--gold);color:var(--goldText);border:0;border-radius:10px;padding:11px 16px;font-weight:700}
+.secondary{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.danger{background:var(--danger);color:#fff;border:0;border-radius:9px;padding:8px 13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#ddd}
+.tab.active{background:var(--gold);color:var(--goldText)}
+.section{display:none}.section.active{display:block}
+.item{border:1px solid var(--line);padding:14px;border-radius:12px;margin:12px 0}
+.msg{color:var(--gold);margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1}
 .hidden{display:none!important}
-a{color:#d8b775}
-@media(max-width:700px){
-.grid{grid-template-columns:1fr}
-.panel{padding:16px}
-}
+.preview{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}
+.preview img{width:150px;height:105px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#0d1721}
+.preview .empty{width:150px;height:105px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--muted);font-size:12px}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.theme-card{border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel2);text-align:right;color:var(--text)}
+.theme-card.selected{outline:2px solid var(--gold);border-color:var(--gold)}
+.swatches{display:flex;gap:6px;margin:7px 0}
+.swatches i{width:24px;height:24px;border-radius:50%;display:block;border:1px solid #ffffff33}
+.theme-card strong{display:block}
+.theme-card small{color:var(--muted)}
+label{display:block;margin-top:8px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+@media(min-width:700px){.theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.panel{padding:15px}.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row>*{min-width:100%}}
 </style>
 </head>
-
 <body>
-
-<div class="top">
-<div class="wrap">
-<div class="brand">BARISOLAN</div>
-<div class="sub">ADMINISTRATION</div>
-</div>
-</div>
-
+<div class="top"><div class="wrap"><div class="brand">BARISOLAN</div><div class="sub">ADMINISTRATION</div></div></div>
 <div class="wrap">
 
-<!-- LOGIN -->
 <div id="loginPanel" class="panel login">
-
 <h2 class="title">ورود مدیر</h2>
-
-<p class="small">با حساب مدیر خود وارد شوید.</p>
-
-<label>ایمیل</label>
-<input id="email" type="email" autocomplete="username" placeholder="ایمیل">
-
-<label>رمز عبور</label>
-<input id="password" type="password" autocomplete="current-password" placeholder="رمز عبور">
-
+<p class="small">با حساب مدیر ثبت‌شده در Supabase وارد شوید.</p>
+<label for="email">ایمیل</label><input id="email" type="email" autocomplete="username" placeholder="ایمیل">
+<label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" placeholder="رمز عبور">
 <button class="btn" style="width:100%" id="loginBtn">ورود</button>
-
-<button class="btn secondary" style="width:100%;margin-top:10px" id="forgotBtn">
-فراموشی رمز عبور؟
-</button>
-
-<div id="loginMsg" class="msg"></div>
+<button class="btn secondary" style="width:100%;margin-top:10px" id="forgotBtn">فراموشی رمز عبور؟</button>
+<div id="loginMsg" class="msg" role="status"></div>
 </div>
 
-<!-- PASSWORD RESET -->
 <div id="resetPanel" class="panel login hidden">
-
 <h2 class="title">تعیین رمز عبور جدید</h2>
-
-<p class="small">رمز جدید خود را دو بار وارد کنید.</p>
-
-<label>رمز جدید</label>
-<input id="newPassword" type="password" autocomplete="new-password" placeholder="رمز جدید">
-
-<label>تکرار رمز جدید</label>
-<input id="confirmPassword" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید">
-
-<button class="btn" style="width:100%" id="updatePasswordBtn">
-ثبت رمز جدید
-</button>
-
-<div id="resetMsg" class="msg"></div>
+<p class="small">رمز جدید را حداقل ۶ کاراکتر وارد کنید.</p>
+<label for="newPassword">رمز جدید</label><input id="newPassword" type="password" autocomplete="new-password">
+<label for="confirmPassword">تکرار رمز جدید</label><input id="confirmPassword" type="password" autocomplete="new-password">
+<button class="btn" style="width:100%" id="updatePasswordBtn">ثبت رمز جدید</button>
+<div id="resetMsg" class="msg" role="status"></div>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
-
 <div class="panel row">
-<div>
-<h2 class="title">پنل مدیریت باریسولان</h2>
-<div class="small" id="userLabel"></div>
-</div>
+<div><h2 class="title">پنل مدیریت باریسولان</h2><div class="small" id="userLabel"></div></div>
 <button class="btn secondary" id="logoutBtn">خروج</button>
 </div>
 
 <div class="panel">
-
 <div class="tabs">
 <button class="tab active" data-tab="content">محتوای صفحه</button>
 <button class="tab" data-tab="services">خدمات</button>
 <button class="tab" data-tab="portfolio">نمونه‌کارها</button>
-<button class="tab" data-tab="settings">تنظیمات</button>
+<button class="tab" data-tab="settings">تنظیمات و قالب‌ها</button>
 </div>
 
-<!-- CONTENT -->
 <section id="content" class="section active">
-
-<h3 class="title">محتوای سایت</h3>
-
-<label>عنوان اصلی</label>
-<input id="heroTitle">
-
-<label>متن معرفی کوتاه</label>
-<textarea id="heroDesc"></textarea>
-
-<label>عنوان بخش درباره ما</label>
-<input id="aboutTitle">
-
-<label>شرح درباره ما</label>
-<textarea id="aboutDesc"></textarea>
-
-<label>شرح کامل پروژه و خدمات</label>
-<textarea id="detailsDesc"></textarea>
-
-<label>آدرس تصویر پس‌زمینه (URL)</label>
-<input id="heroImage">
-
-<label>آدرس تصویر درباره ما</label>
-<input id="aboutImage">
-
-<button class="btn save" data-save="content">ذخیره محتوا</button>
-<div class="msg" id="contentMsg"></div>
-
+<h3 class="title">محتوای سایت و تصاویر</h3>
+<label for="heroTitle">عنوان اصلی</label><input id="heroTitle">
+<label for="heroDesc">متن معرفی کوتاه</label><textarea id="heroDesc"></textarea>
+<label for="heroFile">تصویر اصلی سایت — انتخاب از گالری گوشی</label>
+<input id="heroFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<div class="preview"><img id="heroPreview" class="hidden" alt="پیش‌نمایش تصویر اصلی"><div id="heroEmpty" class="empty">پیش‌نمایش تصویر اصلی</div><button class="btn secondary" type="button" id="clearHero">حذف تصویر</button></div>
+<label for="aboutTitle">عنوان بخش درباره ما</label><input id="aboutTitle">
+<label for="aboutDesc">شرح درباره ما</label><textarea id="aboutDesc"></textarea>
+<label for="aboutFile">تصویر درباره ما — انتخاب از گالری گوشی</label>
+<input id="aboutFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<div class="preview"><img id="aboutPreview" class="hidden" alt="پیش‌نمایش تصویر درباره ما"><div id="aboutEmpty" class="empty">پیش‌نمایش تصویر درباره ما</div><button class="btn secondary" type="button" id="clearAbout">حذف تصویر</button></div>
+<label for="detailsDesc">شرح کامل پروژه و خدمات</label><textarea id="detailsDesc"></textarea>
+<div class="small">تصاویر هنگام ذخیره محتوا در باکت barisolan-portfolio و پوشه‌های hero و about بارگذاری می‌شوند.</div>
+<button class="btn save" data-save="content">ذخیره محتوا و تصاویر</button><div class="msg" id="contentMsg"></div>
 </section>
 
-<!-- SERVICES -->
 <section id="services" class="section">
-
-<h3 class="title">مدیریت خدمات</h3>
-
-<div id="servicesList"></div>
-
-<button class="btn secondary" id="addService">افزودن خدمت</button>
-<button class="btn save" data-save="services">ذخیره خدمات</button>
-
-<div class="msg" id="servicesMsg"></div>
-
+<h3 class="title">مدیریت خدمات</h3><div id="servicesList"></div>
+<button class="btn secondary" id="addService" type="button">افزودن خدمت</button>
+<button class="btn save" data-save="services">ذخیره خدمات</button><div class="msg" id="servicesMsg"></div>
 </section>
 
-<!-- PORTFOLIO -->
 <section id="portfolio" class="section">
-
 <h3 class="title">مدیریت نمونه‌کارها</h3>
-
+<p class="small">برای هر نمونه‌کار می‌توانی یک عکس از گالری انتخاب کنی. برای افزودن چند عکس، چند نمونه‌کار بساز یا چند فایل را از دکمه انتخاب گروهی پایین بارگذاری کن.</p>
 <div id="portfolioList"></div>
-
-<button class="btn secondary" id="addPortfolio">افزودن نمونه‌کار</button>
-<button class="btn save" data-save="portfolio">ذخیره نمونه‌کارها</button>
-
-<div class="msg" id="portfolioMsg"></div>
-
+<button class="btn secondary" id="addPortfolio" type="button">افزودن نمونه‌کار خالی</button>
+<hr>
+<label for="portfolioFiles">انتخاب چند تصویر از گالری گوشی</label>
+<input id="portfolioFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+<button class="btn secondary" id="uploadMany" type="button">بارگذاری تصاویر انتخاب‌شده</button>
+<div class="msg" id="bulkMsg"></div>
+<button class="btn save" data-save="portfolio">ذخیره نمونه‌کارها</button><div class="msg" id="portfolioMsg"></div>
 </section>
 
-<!-- SETTINGS -->
 <section id="settings" class="section">
-
-<h3 class="title">تنظیمات</h3>
-
-<label>نام برند</label>
-<input id="brandName">
-
-<label>زبان</label>
-<select id="language">
-<option value="fa">فارسی</option>
-<option value="ar">عربی</option>
-</select>
-
-<label>تم</label>
-<select id="theme">
-<option value="gold">طلایی</option>
-<option value="blue">آبی</option>
-<option value="green">سبز</option>
-<option value="light">روشن</option>
-</select>
-
-<label>شماره ۱</label>
-<input id="phone1">
-
-<label>شماره ۲</label>
-<input id="phone2">
-
-<button class="btn save" data-save="settings">ذخیره تنظیمات</button>
-
-<div class="msg" id="settingsMsg"></div>
-
+<h3 class="title">تنظیمات سایت</h3>
+<label for="brandName">نام برند</label><input id="brandName">
+<label for="language">زبان پیش‌فرض پنل/سایت</label>
+<select id="language"><option value="fa">فارسی</option><option value="ar">عربی</option></select>
+<label for="phone1">شماره ۱</label><input id="phone1">
+<label for="phone2">شماره ۲</label><input id="phone2">
+<h3 class="title">انتخاب یکی از ۱۰ قالب حرفه‌ای</h3>
+<p class="small">انتخاب قالب همراه تنظیمات ذخیره می‌شود. برای تغییر ظاهر سایت عمومی، کد صفحه اصلی نیز باید تنظیمات theme را از همین جدول بخواند.</p>
+<div id="themeGrid" class="theme-grid"></div>
+<button class="btn save" data-save="settings">ذخیره تنظیمات و قالب</button><div class="msg" id="settingsMsg"></div>
 </section>
 </div>
-
-<div class="panel small">
-ذخیره اطلاعات در جدول
-<code>barisolan_admin_data</code>
-انجام می‌شود.
-</div>
-
+<div class="panel small">ذخیره‌سازی در جدول <code>barisolan_admin_data</code> و تصاویر در Storage باکت <code>barisolan-portfolio</code> انجام می‌شود. ساختار فعلی جدول و ردیف main حفظ می‌شود.</div>
 </div>
 </div>
 
 <script>
-
-// =================================
-// SUPABASE CONNECTION
-// =================================
-
+/* ===== اتصال فعلی پروژه: این دو مقدار را تغییر نده ===== */
 const SUPABASE_URL='https://vctzylklunrcxfmiefvl.supabase.co';
-
 const SUPABASE_KEY='sb_publishable_xgzpHmJzsj2ZZCjXBVy7aQ_CdLJUeJV';
-
 const DB_TABLE='barisolan_admin_data';
 const DB_ROW='main';
-
-const sb=window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
+const STORAGE_BUCKET='barisolan-portfolio';
+const MAX_FILE_SIZE=20*1024*1024; // 20 MB مطابق محدودیت باکت فعلی
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+const setMsg=(id,text)=>{const el=$(id);if(el)el.textContent=text};
 
-function msg(id,text){
-$(id).textContent=text;
-}
-
-// =================================
-// DEFAULT DATA
-// =================================
+/* ده قالب رنگی؛ داده‌های انتخاب‌شده در settings ذخیره می‌شوند */
+const THEMES=[
+{id:'gold',name:'طلایی سلطنتی',desc:'لوکس و کلاسیک',colors:['#0b121a','#d8b775','#f5f0e5'],bg:'#0b121a',panel:'#15212d',accent:'#d8b775',text:'#f5f0e5'},
+{id:'midnight',name:'شب الماسی',desc:'سرمه‌ای و نقره‌ای',colors:['#081321','#9bb7d4','#f2f6fb'],bg:'#081321',panel:'#14263a',accent:'#9bb7d4',text:'#f2f6fb'},
+{id:'emerald',name:'زمردی لوکس',desc:'سبز عمیق و شامپاینی',colors:['#071b17','#55b99b','#f2e7cb'],bg:'#071b17',panel:'#123128',accent:'#55b99b',text:'#f2e7cb'},
+{id:'ivory',name:'عاجی مینیمال',desc:'روشن و معماری‌محور',colors:['#f4f0e8','#9b7a48','#252a30'],bg:'#f4f0e8',panel:'#ffffff',accent:'#9b7a48',text:'#252a30'},
+{id:'graphite',name:'گرافیت مدرن',desc:'ذغالی و مسی',colors:['#17191c','#c58b65','#f4eee8'],bg:'#17191c',panel:'#24282d',accent:'#c58b65',text:'#f4eee8'},
+{id:'ocean',name:'اقیانوس آرام',desc:'آبی نفتی و فیروزه‌ای',colors:['#071b24','#42b9c5','#e8f7f7'],bg:'#071b24',panel:'#10313d',accent:'#42b9c5',text:'#e8f7f7'},
+{id:'royal',name:'بنفش سلطنتی',desc:'بنفش عمیق و طلایی',colors:['#171126','#b49ae8','#f5edff'],bg:'#171126',panel:'#28203d',accent:'#b49ae8',text:'#f5edff'},
+{id:'sand',name:'شن و سنگ',desc:'خاکی و برنزی',colors:['#211b16','#c69b6d','#f3e7d5'],bg:'#211b16',panel:'#34291f',accent:'#c69b6d',text:'#f3e7d5'},
+{id:'ruby',name:'یاقوتی',desc:'زرشکی و رزگلد',colors:['#210f17','#d58a9c','#fff0f2'],bg:'#210f17',panel:'#351b27',accent:'#d58a9c',text:'#fff0f2'},
+{id:'silver',name:'نقره‌ای آینده',desc:'مشکی و نقره‌ای یخی',colors:['#10151b','#aebdca','#f0f4f7'],bg:'#10151b',panel:'#202a34',accent:'#aebdca',text:'#f0f4f7'}
+];
 
 let data={
-content:{
-heroTitle:'زیبایی معماری در سقف‌های مدرن باریسول',
-heroDesc:'',
-aboutTitle:'',
-aboutDesc:'',
-detailsDesc:'',
-heroImage:'',
-aboutImage:''
-},
-services:[],
-portfolio:[],
-settings:{
-brandName:'BARISOLAN',
-language:'fa',
-theme:'gold',
-phone1:'+989330000479',
-phone2:'+989382196881'
-}
+content:{heroTitle:'زیبایی معماری در سقف‌های مدرن باریسول',heroDesc:'',aboutTitle:'',aboutDesc:'',detailsDesc:'',heroImage:'',aboutImage:''},
+services:[],portfolio:[],
+settings:{brandName:'BARISOLAN',language:'fa',theme:'gold',phone1:'+989330000479',phone2:'+989382196881'}
 };
-
-// =================================
-// LOGIN
-// =================================
-
-$('loginBtn').onclick=async()=>{
-
-msg('loginMsg','در حال ورود...');
-
-const {data:auth,error}=await sb.auth.signInWithPassword({
-email:$('email').value.trim(),
-password:$('password').value
-});
-
-if(error){
-msg('loginMsg','خطا: '+error.message);
-return;
-}
-
-await start(auth.user);
-
-};
-
-// =================================
-// FORGOT PASSWORD
-// =================================
-
-$('forgotBtn').onclick=async()=>{
-
-const email=$('email').value.trim();
-
-if(!email){
-msg('loginMsg','ابتدا ایمیل خود را وارد کنید.');
-return;
-}
-
-msg('loginMsg','در حال ارسال لینک بازیابی...');
-
-const redirectUrl=window.location.href.split('#')[0].split('?')[0];
-
-const {error}=await sb.auth.resetPasswordForEmail(
-email,
-{redirectTo:redirectUrl}
-);
-
-if(error){
-msg('loginMsg','خطا: '+error.message);
-}else{
-msg('loginMsg','در صورت وجود حساب با این ایمیل، لینک بازیابی ارسال می‌شود. ایمیل خود را بررسی کنید.');
-}
-
-};
-
-// =================================
-// RECOVERY EVENT
-// =================================
-
 let recoveryMode=false;
+let pendingHero=null,pendingAbout=null;
+const tempUrls=[];
 
+function showPanel(which){
+['loginPanel','resetPanel','dashboard'].forEach(id=>$(id).classList.toggle('hidden',id!==which));
+}
+function safeFileName(name){
+return String(name||'image').normalize('NFKD').replace(/[^\w.-]+/g,'-').replace(/-+/g,'-').slice(-90)||'image';
+}
+function validateImage(file){
+if(!file)return 'فایلی انتخاب نشده است.';
+if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))return 'فقط تصویر JPG، PNG، WebP یا GIF مجاز است.';
+if(file.size>MAX_FILE_SIZE)return 'حجم تصویر بیشتر از ۲۰ مگابایت است.';
+return '';
+}
+function previewFile(file,imgId,emptyId){
+const img=$(imgId),empty=$(emptyId);
+if(!file){img.classList.add('hidden');img.removeAttribute('src');empty.classList.remove('hidden');return;}
+const old=img.dataset.objectUrl;if(old){URL.revokeObjectURL(old);const i=tempUrls.indexOf(old);if(i>=0)tempUrls.splice(i,1);}
+const url=URL.createObjectURL(file);tempUrls.push(url);img.dataset.objectUrl=url;img.src=url;img.classList.remove('hidden');empty.classList.add('hidden');
+}
+async function uploadImage(file,folder){
+const problem=validateImage(file);if(problem)throw new Error(problem);
+const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+const path=`${folder}/${Date.now()}-${crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)}.${ext}`;
+const {error}=await sb.storage.from(STORAGE_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+if(error)throw error;
+const {data:pub}=sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+if(!pub?.publicUrl)throw new Error('آدرس عمومی تصویر ساخته نشد.');
+return pub.publicUrl;
+}
+
+/* ورود */
+$('loginBtn').onclick=async()=>{
+setMsg('loginMsg','در حال ورود...');
+const {data:auth,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+if(error){setMsg('loginMsg','خطا: '+error.message);return;}
+await start(auth.user);
+};
+$('forgotBtn').onclick=async()=>{
+const email=$('email').value.trim();
+if(!email){setMsg('loginMsg','ابتدا ایمیل خود را وارد کن.');return;}
+setMsg('loginMsg','در حال ارسال لینک بازیابی...');
+const redirectUrl=window.location.origin+window.location.pathname;
+const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl});
+setMsg('loginMsg',error?'خطا: '+error.message:'اگر حسابی با این ایمیل وجود داشته باشد، لینک بازیابی ارسال می‌شود. ایمیل را بررسی کن.');
+};
 sb.auth.onAuthStateChange((event,session)=>{
-
 if(event==='PASSWORD_RECOVERY'){
-
-recoveryMode=true;
-
-$('loginPanel').classList.add('hidden');
-$('dashboard').classList.add('hidden');
-$('resetPanel').classList.remove('hidden');
-
-msg('resetMsg','لطفاً رمز جدید خود را وارد کنید.');
-
+recoveryMode=true;showPanel('resetPanel');setMsg('resetMsg','لینک بازیابی تأیید شد. رمز جدید را وارد کن.');
 }
-
 });
-
-// =================================
-// UPDATE PASSWORD
-// =================================
-
 $('updatePasswordBtn').onclick=async()=>{
-
-const p=$('newPassword').value;
-const c=$('confirmPassword').value;
-
-if(p.length<6){
-msg('resetMsg','رمز باید حداقل ۶ کاراکتر باشد.');
-return;
-}
-
-if(p!==c){
-msg('resetMsg','دو رمز واردشده یکسان نیستند.');
-return;
-}
-
-msg('resetMsg','در حال ذخیره رمز جدید...');
-
-const {error}=await sb.auth.updateUser({
-password:p
-});
-
-if(error){
-msg('resetMsg','خطا: '+error.message);
-return;
-}
-
-msg('resetMsg','رمز جدید با موفقیت ثبت شد.');
-
-await sb.auth.signOut();
-
-recoveryMode=false;
-
-$('resetPanel').classList.add('hidden');
-$('loginPanel').classList.remove('hidden');
-
-$('password').value='';
-$('newPassword').value='';
-$('confirmPassword').value='';
-
-msg('loginMsg','اکنون با رمز جدید وارد شوید.');
-
+const p=$('newPassword').value,c=$('confirmPassword').value;
+if(p.length<6){setMsg('resetMsg','رمز باید حداقل ۶ کاراکتر باشد.');return;}
+if(p!==c){setMsg('resetMsg','دو رمز یکسان نیستند.');return;}
+setMsg('resetMsg','در حال ثبت رمز...');
+const {error}=await sb.auth.updateUser({password:p});
+if(error){setMsg('resetMsg','خطا: '+error.message);return;}
+await sb.auth.signOut();recoveryMode=false;showPanel('loginPanel');
+$('password').value='';$('newPassword').value='';$('confirmPassword').value='';
+setMsg('loginMsg','رمز جدید ثبت شد. اکنون وارد شو.');
 };
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();showPanel('loginPanel');};
 
-// =================================
-// LOGOUT
-// =================================
-
-$('logoutBtn').onclick=async()=>{
-
-await sb.auth.signOut();
-
-$('dashboard').classList.add('hidden');
-$('loginPanel').classList.remove('hidden');
-
-};
-
-// =================================
-// LOAD DASHBOARD
-// =================================
-
+/* شروع و خواندن داده‌ها */
 async function start(user){
-
 if(recoveryMode)return;
-
-$('loginPanel').classList.add('hidden');
-$('resetPanel').classList.add('hidden');
-$('dashboard').classList.remove('hidden');
-
-$('userLabel').textContent=user.email||'';
-
-msg('contentMsg','');
-
-const {data:row,error}=await sb
-.from(DB_TABLE)
-.select('payload')
-.eq('id',DB_ROW)
-.maybeSingle();
-
-if(error){
-alert('خطای خواندن اطلاعات: '+error.message);
-return;
-}
-
+showPanel('dashboard');$('userLabel').textContent=user.email||'';
+const {data:row,error}=await sb.from(DB_TABLE).select('payload').eq('id',DB_ROW).maybeSingle();
+if(error){alert('خطای خواندن اطلاعات: '+error.message);return;}
 if(row?.payload){
-data=row.payload;
+const saved=row.payload;
+data={
+...data,...saved,
+content:{...data.content,...(saved.content||{})},
+settings:{...data.settings,...(saved.settings||{})},
+services:Array.isArray(saved.services)?saved.services:[],
+portfolio:Array.isArray(saved.portfolio)?saved.portfolio:[]
+};
 }
-
 fill();
-
 }
-
-// =================================
-// FILL FORMS
-// =================================
-
 function fill(){
-
-let c=data.content||{};
-let s=data.settings||{};
-
-[
-'heroTitle',
-'heroDesc',
-'aboutTitle',
-'aboutDesc',
-'detailsDesc',
-'heroImage',
-'aboutImage'
-].forEach(k=>{
-$(k).value=c[k]||'';
-});
-
-$('brandName').value=s.brandName||'BARISOLAN';
-$('language').value=s.language||'fa';
-$('theme').value=s.theme||'gold';
-$('phone1').value=s.phone1||'+989330000479';
-$('phone2').value=s.phone2||'+989382196881';
-
-renderServices();
-renderPortfolio();
-
+const c=data.content||{},s=data.settings||{};
+['heroTitle','heroDesc','aboutTitle','aboutDesc','detailsDesc'].forEach(k=>$(k).value=c[k]||'');
+$('brandName').value=s.brandName||'BARISOLAN';$('language').value=s.language||'fa';
+$('phone1').value=s.phone1||'';$('phone2').value=s.phone2||'';
+previewUrl(c.heroImage,'heroPreview','heroEmpty');previewUrl(c.aboutImage,'aboutPreview','aboutEmpty');
+renderServices();renderPortfolio();renderThemes();
 }
-
-// =================================
-// CAPTURE CONTENT
-// =================================
-
+function previewUrl(url,imgId,emptyId){
+const img=typeof imgId==='string'?$(imgId):imgId;
+const empty=typeof emptyId==='string'?$(emptyId):emptyId;
+if(url){img.src=url;img.classList.remove('hidden');empty.classList.add('hidden');}
+else{img.removeAttribute('src');img.classList.add('hidden');empty.classList.remove('hidden');}
+}
 function captureContent(){
-
-let c={};
-
-[
-'heroTitle',
-'heroDesc',
-'aboutTitle',
-'aboutDesc',
-'detailsDesc',
-'heroImage',
-'aboutImage'
-].forEach(k=>{
-c[k]=$(k).value;
-});
-
-data.content=c;
-
+data.content={...data.content,heroTitle:$('heroTitle').value,heroDesc:$('heroDesc').value,aboutTitle:$('aboutTitle').value,aboutDesc:$('aboutDesc').value,detailsDesc:$('detailsDesc').value};
 }
-
 function captureSettings(){
-
-data.settings={
-brandName:$('brandName').value,
-language:$('language').value,
-theme:$('theme').value,
-phone1:$('phone1').value,
-phone2:$('phone2').value
-};
-
+const selected=THEMES.find(t=>t.id===(data.settings.theme||'gold'))||THEMES[0];
+data.settings={...data.settings,brandName:$('brandName').value,language:$('language').value,phone1:$('phone1').value,phone2:$('phone2').value,themeConfig:{id:selected.id,name:selected.name,bg:selected.bg,panel:selected.panel,accent:selected.accent,text:selected.text}};
 }
 
-// =================================
-// SERVICES
-// =================================
+/* تصاویر محتوا */
+$('heroFile').onchange=()=>{pendingHero=$('heroFile').files[0]||null;if(pendingHero){const e=validateImage(pendingHero);if(e){setMsg('contentMsg',e);pendingHero=null;$('heroFile').value='';return;}}previewFile(pendingHero,'heroPreview','heroEmpty');};
+$('aboutFile').onchange=()=>{pendingAbout=$('aboutFile').files[0]||null;if(pendingAbout){const e=validateImage(pendingAbout);if(e){setMsg('contentMsg',e);pendingAbout=null;$('aboutFile').value='';return;}}previewFile(pendingAbout,'aboutPreview','aboutEmpty');};
+$('clearHero').onclick=()=>{pendingHero=null;$('heroFile').value='';data.content.heroImage='';previewFile(null,'heroPreview','heroEmpty');};
+$('clearAbout').onclick=()=>{pendingAbout=null;$('aboutFile').value='';data.content.aboutImage='';previewFile(null,'aboutPreview','aboutEmpty');};
 
+/* خدمات */
 function renderServices(){
-
-let el=$('servicesList');
-el.innerHTML='';
-
+const el=$('servicesList');el.innerHTML='';
 (data.services||[]).forEach((x,i)=>{
-
-let d=document.createElement('div');
-d.className='item';
-
-d.innerHTML=`
-<label>عنوان خدمت</label>
-<input value="${esc(x.title||'')}" data-title>
-
-<label>شرح</label>
-<textarea data-desc>${esc(x.desc||'')}</textarea>
-
-<button class="btn danger" data-del>حذف</button>
-`;
-
-d.querySelector('[data-title]').oninput=e=>{
-data.services[i].title=e.target.value;
-};
-
-d.querySelector('[data-desc]').oninput=e=>{
-data.services[i].desc=e.target.value;
-};
-
-d.querySelector('[data-del]').onclick=()=>{
-data.services.splice(i,1);
-renderServices();
-};
-
+const d=document.createElement('div');d.className='item';
+d.innerHTML=`<label>عنوان خدمت</label><input data-title><label>شرح</label><textarea data-desc></textarea><button class="danger" type="button" data-del>حذف خدمت</button>`;
+d.querySelector('[data-title]').value=x.title||'';d.querySelector('[data-desc]').value=x.desc||'';
+d.querySelector('[data-title]').oninput=e=>data.services[i].title=e.target.value;
+d.querySelector('[data-desc]').oninput=e=>data.services[i].desc=e.target.value;
+d.querySelector('[data-del]').onclick=()=>{data.services.splice(i,1);renderServices();};
 el.append(d);
-
 });
-
 }
+$('addService').onclick=()=>{data.services.push({title:'خدمت جدید',desc:''});renderServices();};
 
-// =================================
-// PORTFOLIO
-// =================================
-
+/* نمونه‌کارها */
 function renderPortfolio(){
-
-let el=$('portfolioList');
-el.innerHTML='';
-
+const el=$('portfolioList');el.innerHTML='';
 (data.portfolio||[]).forEach((x,i)=>{
-
-let d=document.createElement('div');
-d.className='item';
-
-d.innerHTML=`
-<label>عنوان</label>
-<input value="${esc(x.title||'')}" data-title>
-
-<label>شرح</label>
-<textarea data-desc>${esc(x.desc||'')}</textarea>
-
-<label>آدرس تصویر</label>
-<input value="${esc(x.image||'')}" data-image>
-
-<button class="btn danger" data-del>حذف</button>
-`;
-
-d.querySelector('[data-title]').oninput=e=>{
-data.portfolio[i].title=e.target.value;
-};
-
-d.querySelector('[data-desc]').oninput=e=>{
-data.portfolio[i].desc=e.target.value;
-};
-
-d.querySelector('[data-image]').oninput=e=>{
-data.portfolio[i].image=e.target.value;
-};
-
-d.querySelector('[data-del]').onclick=()=>{
-data.portfolio.splice(i,1);
-renderPortfolio();
-};
-
+const d=document.createElement('div');d.className='item';
+d.innerHTML=`<label>عنوان نمونه‌کار</label><input data-title><label>شرح</label><textarea data-desc></textarea><label>تصویر نمونه‌کار از گالری</label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-file><div class="preview"><img data-preview class="hidden" alt="پیش‌نمایش نمونه‌کار"><div data-empty class="empty">بدون تصویر</div></div><div class="small" data-status></div><button class="danger" type="button" data-del>حذف نمونه‌کار</button>`;
+const title=d.querySelector('[data-title]'),desc=d.querySelector('[data-desc]'),file=d.querySelector('[data-file]'),img=d.querySelector('[data-preview]'),empty=d.querySelector('[data-empty]'),status=d.querySelector('[data-status]');
+title.value=x.title||'';desc.value=x.desc||'';if(x.image)previewUrl(x.image,img,empty);
+title.oninput=e=>data.portfolio[i].title=e.target.value;desc.oninput=e=>data.portfolio[i].desc=e.target.value;
+file.onchange=()=>{const f=file.files[0];if(!f)return;const err=validateImage(f);if(err){status.textContent=err;file.value='';return;}const u=URL.createObjectURL(f);img.src=u;img.classList.remove('hidden');empty.classList.add('hidden');data.portfolio[i]._file=f;status.textContent='تصویر آماده بارگذاری است؛ دکمه ذخیره نمونه‌کارها را بزن.';};
+d.querySelector('[data-del]').onclick=()=>{data.portfolio.splice(i,1);renderPortfolio();};
 el.append(d);
-
 });
+}
+$('addPortfolio').onclick=()=>{data.portfolio.push({title:'',desc:'',image:''});renderPortfolio();};
+$('uploadMany').onclick=async()=>{
+const files=Array.from($('portfolioFiles').files||[]);
+if(!files.length){setMsg('bulkMsg','ابتدا تصویر یا تصاویر را از گالری انتخاب کن.');return;}
+setMsg('bulkMsg','در حال بارگذاری تصاویر...');
+let done=0;
+for(const file of files){
+try{const url=await uploadImage(file,'portfolio');data.portfolio.push({title:file.name.replace(/\.[^.]+$/,''),desc:'',image:url});done++;}
+catch(e){setMsg('bulkMsg',`بارگذاری ${file.name} ناموفق بود: ${e.message}`);}
+}
+renderPortfolio();$('portfolioFiles').value='';
+if(done)setMsg('bulkMsg',`${done} تصویر بارگذاری شد. اکنون «ذخیره نمونه‌کارها» را بزن تا اطلاعات پروژه‌ها ثبت شود.`);
+};
 
+/* ده قالب */
+function renderThemes(){
+const grid=$('themeGrid');grid.innerHTML='';
+THEMES.forEach(t=>{
+const b=document.createElement('button');b.type='button';b.className='theme-card'+((data.settings.theme||'gold')===t.id?' selected':'');
+b.innerHTML=`<strong>${t.name}</strong><small>${t.desc}</small><div class="swatches">${t.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div>`;
+b.onclick=()=>{data.settings.theme=t.id;data.settings.themeConfig={id:t.id,name:t.name,bg:t.bg,panel:t.panel,accent:t.accent,text:t.text};renderThemes();setMsg('settingsMsg',`قالب «${t.name}» انتخاب شد؛ برای ثبت، ذخیره تنظیمات و قالب را بزن.`);};
+grid.append(b);
+});
 }
 
-// =================================
-// ADD ITEMS
-// =================================
-
-$('addService').onclick=()=>{
-
-data.services.push({
-title:'خدمت جدید',
-desc:''
-});
-
-renderServices();
-
-};
-
-$('addPortfolio').onclick=()=>{
-
-data.portfolio.push({
-title:'نمونه جدید',
-desc:'',
-image:''
-});
-
-renderPortfolio();
-
-};
-
-// =================================
-// SAVE DATA
-// =================================
-
+/* ذخیره */
 async function save(which){
-
-if(which==='content')captureContent();
+const id=which+'Msg';setMsg(id,'در حال ذخیره...');
+try{
+if(which==='content'){
+captureContent();
+if(pendingHero){data.content.heroImage=await uploadImage(pendingHero,'hero');pendingHero=null;$('heroFile').value='';}
+if(pendingAbout){data.content.aboutImage=await uploadImage(pendingAbout,'about');pendingAbout=null;$('aboutFile').value='';}
+}
 if(which==='settings')captureSettings();
-
-let id=which+'Msg';
-
-msg(id,'در حال ذخیره...');
-
-const {error}=await sb
-.from(DB_TABLE)
-.upsert({
-id:DB_ROW,
-payload:data,
-updated_at:new Date().toISOString()
-},{onConflict:'id'});
-
-msg(
-id,
-error
-?'خطا: '+error.message
-:'ذخیره در Supabase انجام شد ✓'
-);
-
+if(which==='portfolio'){
+for(let i=0;i<data.portfolio.length;i++){
+const item=data.portfolio[i];
+if(item._file){item.image=await uploadImage(item._file,'portfolio');delete item._file;}
 }
+}
+const clean=JSON.parse(JSON.stringify(data));
+const {error}=await sb.from(DB_TABLE).upsert({id:DB_ROW,payload:clean,updated_at:new Date().toISOString()},{onConflict:'id'});
+if(error)throw error;
+if(which==='content'){previewUrl(data.content.heroImage,'heroPreview','heroEmpty');previewUrl(data.content.aboutImage,'aboutPreview','aboutEmpty');}
+if(which==='portfolio')renderPortfolio();
+setMsg(id,'با موفقیت در Supabase ذخیره شد ✓');
+}catch(e){setMsg(id,'خطا: '+(e.message||String(e)));}
+}
+document.querySelectorAll('.save').forEach(b=>b.onclick=()=>save(b.dataset.save));
 
-document.querySelectorAll('.save').forEach(b=>{
-
-b.onclick=()=>save(b.dataset.save);
-
+/* تب‌ها */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');$(b.dataset.tab).classList.add('active');
 });
 
-// =================================
-// TABS
-// =================================
-
-document.querySelectorAll('.tab').forEach(b=>{
-
-b.onclick=()=>{
-
-document.querySelectorAll('.tab')
-.forEach(x=>x.classList.remove('active'));
-
-document.querySelectorAll('.section')
-.forEach(x=>x.classList.remove('active'));
-
-b.classList.add('active');
-
-$(b.dataset.tab).classList.add('active');
-
-};
-
+/* نشست قبلی */
+sb.auth.getSession().then(({data:sessionData,error})=>{
+if(error){setMsg('loginMsg','خطای بررسی نشست: '+error.message);return;}
+if(sessionData.session&&!recoveryMode)start(sessionData.session.user);
 });
-
-// =================================
-// ESCAPE HTML
-// =================================
-
-function esc(v){
-
-return String(v).replace(/[&<>"']/g,c=>({
-
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-
-}[c]));
-
-}
-
-// =================================
-// RESTORE SESSION
-// =================================
-
-sb.auth.getSession().then(({data,error})=>{
-
-if(error){
-msg('loginMsg','خطای بررسی نشست: '+error.message);
-return;
-}
-
-if(data.session&&!recoveryMode){
-start(data.session.user);
-}
-
-});
-
+window.addEventListener('beforeunload',()=>tempUrls.forEach(u=>URL.revokeObjectURL(u)));
 </script>
 </body>
 </html>
